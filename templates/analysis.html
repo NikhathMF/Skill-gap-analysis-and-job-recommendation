@@ -1,0 +1,1935 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="analysis-section">
+    <div class="analysis-container">
+        <!-- Header Section -->
+        <div class="analysis-header">
+            <div class="header-content">
+                <h1>Your Career Analysis Results</h1>
+                <p class="subtitle">Based on your resume and career goals</p>
+                
+                <div class="goal-summary">
+                    <div class="goal-item">
+                        <i class="fas fa-bullseye"></i>
+                        <div>
+                            <h3>Career Goal</h3>
+                            <p>{{ desired_position }}</p>
+                        </div>
+                    </div>
+                    <div class="goal-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <h3>Location</h3>
+                            <p>{{ location }}</p>
+                        </div>
+                    </div>
+                    <div class="goal-item">
+                        <i class="fas fa-briefcase"></i>
+                        <div>
+                            <h3>Jobs Found</h3>
+                            <p>{{ jobs|length }} positions</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Skills Profile Section -->
+        <div class="skills-section">
+            <div class="section-title">
+                <i class="fas fa-chart-bar"></i>
+                <h2>Your Skills Profile</h2>
+            </div>
+            
+            {% if parsed_data and parsed_data.skills %}
+            <div class="skills-categories">
+                <!-- Technical Skills -->
+                <div class="category-card">
+                    <div class="category-header">
+                        <i class="fas fa-code"></i>
+                        <h3>Technical Skills</h3>
+                    </div>
+                    <div class="skills-grid">
+                        {% for skill in parsed_data.skills if skill.type == 'technical' %}
+                        <div class="skill-tag technical">
+                            <i class="fas fa-check"></i>
+                            {{ skill.skill }}
+                        </div>
+                        {% else %}
+                        <div class="no-skills">
+                            <i class="fas fa-info-circle"></i>
+                            No technical skills detected
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Business Skills -->
+                <div class="category-card">
+                    <div class="category-header">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Business Skills</h3>
+                    </div>
+                    <div class="skills-grid">
+                        {% for skill in parsed_data.skills if skill.type == 'business' %}
+                        <div class="skill-tag business">
+                            <i class="fas fa-check"></i>
+                            {{ skill.skill }}
+                        </div>
+                        {% else %}
+                        <div class="no-skills">
+                            <i class="fas fa-info-circle"></i>
+                            No business skills detected
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Soft Skills -->
+                <div class="category-card">
+                    <div class="category-header">
+                        <i class="fas fa-users"></i>
+                        <h3>Soft Skills</h3>
+                    </div>
+                    <div class="skills-grid">
+                        {% for skill in parsed_data.skills if skill.type == 'soft' %}
+                        <div class="skill-tag soft">
+                            <i class="fas fa-check"></i>
+                            {{ skill.skill }}
+                        </div>
+                        {% else %}
+                        <div class="no-skills">
+                            <i class="fas fa-info-circle"></i>
+                            No soft skills detected
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="no-data">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>No skills detected</h3>
+                <p>Please upload a detailed resume with your skills and experience</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Job Opportunities Section -->
+        <div class="jobs-section">
+            <div class="section-title">
+                <i class="fas fa-briefcase"></i>
+                <h2>Job Opportunities</h2>
+                <span class="results-count">{{ jobs|length }} positions found</span>
+            </div>
+
+            {% if jobs %}
+            <div class="jobs-grid">
+                {% for job in jobs %}
+                <div class="job-card">
+                    <div class="job-card-header">
+                        <div class="job-main-info">
+                            <h3 class="job-title">{{ job.title }}</h3>
+                            <div class="company-info">
+                                <i class="fas fa-building"></i>
+                                <span class="company-name">{{ job.company }}</span>
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span class="job-location">{{ job.location }}</span>
+                            </div>
+                        </div>
+                        <div class="match-badge {{ 'good-match' if job.match_label == 'Good Match' else 'average-match' if job.match_label == 'Average Match' else 'basic-match' }}">
+                            <span class="match-text">{{ job.match_label }}</span>
+                        </div>
+                    </div>
+
+                    <div class="job-details">
+                        <div class="detail-item">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>{{ job.salary }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-clock"></i>
+                            <span>{{ job.get('type', 'Full-time') }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>{{ job.get('posted_date', 'Recently') }}</span>
+                        </div>
+                    </div>
+
+                    <div class="job-description">
+                        <p>{{ job.description }}</p>
+                    </div>
+
+                    {% if job.skills_required %}
+                    <div class="required-skills">
+                        <h4>Required Skills:</h4>
+                        <div class="skills-list">
+                            {% for skill in job.skills_required %}
+                            <span class="required-skill-tag">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="job-actions">
+                        <a href="{{ job.url }}" target="_blank" class="apply-btn">
+                            <i class="fas fa-external-link-alt"></i>
+                            Apply Now
+                        </a>
+                        <span class="source-info">
+                            <i class="fas fa-database"></i>
+                            Source: {{ job.source }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-jobs">
+                <i class="fas fa-search"></i>
+                <h3>No jobs found</h3>
+                <p>Try adjusting your position or location preferences</p>
+                <a href="{{ url_for('upload_page') }}" class="btn btn-primary">
+                    <i class="fas fa-edit"></i>
+                    Modify Search
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Learning Resources Section -->
+        {% if learning_resources %}
+        <div class="learning-section">
+            <div class="section-title">
+                <i class="fas fa-graduation-cap"></i>
+                <h2>Learning Resources</h2>
+                <span class="resources-count">{{ learning_resources|length }} resources</span>
+            </div>
+
+            <div class="resources-grid">
+                {% for resource in learning_resources %}
+                <div class="resource-card">
+                    <div class="resource-header">
+                        <div class="resource-category">
+                            <i class="fas fa-book"></i>
+                            <span>{{ resource.skill }}</span>
+                        </div>
+                        <span class="resource-level {{ resource.level|lower }}">{{ resource.level }}</span>
+                    </div>
+                    
+                    <h4 class="resource-title">{{ resource.title }}</h4>
+                    
+                    <div class="resource-platform">
+                        <i class="fas fa-desktop"></i>
+                        <span>{{ resource.platform }}</span>
+                    </div>
+
+                    <p class="resource-description">{{ resource.get('fun_message', 'Boost your skills with this learning resource') }}</p>
+
+                    <a href="{{ resource.url }}" target="_blank" class="resource-link">
+                        <i class="fas fa-external-link-alt"></i>
+                        Start Learning
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Skill Development Resources Section -->
+        <div class="skill-development-section">
+            <div class="section-title">
+                <i class="fas fa-rocket"></i>
+                <h2>🚀 Skill Development Resources</h2>
+            </div>
+
+            <div class="skill-categories-grid">
+                <!-- Communication Skills -->
+                <div class="skill-category-card">
+                    <div class="skill-category-header">
+                        <i class="fas fa-comments"></i>
+                        <h3>💬 Communication Skills</h3>
+                    </div>
+                    <p class="skill-importance">Critical for interviews, team collaboration, and client interactions</p>
+                    
+                    <div class="resource-items">
+                        <div class="resource-item">
+                            <h4>Coursera: Effective Communication Specialization</h4>
+                            <div class="resource-meta">
+                                <span class="resource-type">Online Course</span>
+                                <span class="resource-duration">3 months</span>
+                                <span class="resource-cost free">Free Audit</span>
+                            </div>
+                            <p class="resource-desc">Learn to communicate clearly and effectively in professional settings</p>
+                            <a href="https://www.coursera.org/specializations/effective-communication" target="_blank" class="resource-link">
+                                <i class="fas fa-external-link-alt"></i>
+                                Start Learning
+                            </a>
+                        </div>
+
+                        <div class="resource-item">
+                            <h4>Toastmasters International</h4>
+                            <div class="resource-meta">
+                                <span class="resource-type">Club Meetings</span>
+                                <span class="resource-duration">Ongoing</span>
+                                <span class="resource-cost free">Free</span>
+                            </div>
+                            <p class="resource-desc">Practice public speaking and leadership skills in supportive environment</p>
+                            <a href="https://www.toastmasters.org/" target="_blank" class="resource-link">
+                                <i class="fas fa-external-link-alt"></i>
+                                Find a Club
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Problem Solving -->
+                <div class="skill-category-card">
+                    <div class="skill-category-header">
+                        <i class="fas fa-puzzle-piece"></i>
+                        <h3>🔍 Problem Solving</h3>
+                    </div>
+                    <p class="skill-importance">Essential for technical interviews and real-world challenges</p>
+                    
+                    <div class="resource-items">
+                        <div class="resource-item">
+                            <h4>LeetCode Interview Preparation</h4>
+                            <div class="resource-meta">
+                                <span class="resource-type">Coding Practice</span>
+                                <span class="resource-duration">Self-paced</span>
+                                <span class="resource-cost free">Free</span>
+                            </div>
+                            <p class="resource-desc">Practice coding problems frequently asked in interviews</p>
+                            <a href="https://leetcode.com/explore/interview/" target="_blank" class="resource-link">
+                                <i class="fas fa-external-link-alt"></i>
+                                Start Practicing
+                            </a>
+                        </div>
+
+                        <div class="resource-item">
+                            <h4>HackerRank - 30 Days of Code</h4>
+                            <div class="resource-meta">
+                                <span class="resource-type">Coding Challenges</span>
+                                <span class="resource-duration">30 days</span>
+                                <span class="resource-cost free">Free</span>
+                            </div>
+                            <p class="resource-desc">Daily coding challenges to improve problem-solving skills</p>
+                            <a href="https://www.hackerrank.com/30-days-of-code" target="_blank" class="resource-link">
+                                <i class="fas fa-external-link-alt"></i>
+                                Join Challenge
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Teamwork & Collaboration -->
+                <div class="skill-category-card">
+                    <div class="skill-category-header">
+                        <i class="fas fa-users"></i>
+                        <h3>👥 Teamwork & Collaboration</h3>
+                    </div>
+                    <p class="skill-importance">Key for agile environments and team-based projects</p>
+                    
+                    <div class="resource-items">
+                        <div class="resource-item">
+                            <h4>Google: Teamwork Skills Course</h4>
+                            <div class="resource-meta">
+                                <span class="resource-type">Online Certification</span>
+                                <span class="resource-duration">6 weeks</span>
+                                <span class="resource-cost free">Free</span>
+                            </div>
+                            <p class="resource-desc">Develop essential teamwork and collaboration skills</p>
+                            <a href="https://grow.google/certificates/soft-skills/" target="_blank" class="resource-link">
+                                <i class="fas fa-external-link-alt"></i>
+                                Enroll Now
+                            </a>
+                        </div>
+
+                        <div class="resource-item">
+                            <h4>LinkedIn Learning: Teamwork Foundations</h4>
+                            <div class="resource-meta">
+                                <span class="resource-type">Video Course</span>
+                                <span class="resource-duration">1 hour</span>
+                                <span class="resource-cost trial">Free Trial</span>
+                            </div>
+                            <p class="resource-desc">Learn fundamentals of effective team collaboration</p>
+                            <a href="https://www.linkedin.com/learning/teamwork-foundations" target="_blank" class="resource-link">
+                                <i class="fas fa-external-link-alt"></i>
+                                Watch Course
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Time Management -->
+                <div class="skill-category-card">
+                    <div class="skill-category-header">
+                        <i class="fas fa-clock"></i>
+                        <h3>⏰ Time Management</h3>
+                    </div>
+                    <p class="skill-importance">Crucial for meeting deadlines and managing multiple tasks</p>
+                    
+                    <div class="resource-items">
+                        <div class="resource-item">
+                            <h4>Coursera: Work Smarter, Not Harder</h4>
+                            <div class="resource-meta">
+                                <span class="resource-type">Online Course</span>
+                                <span class="resource-duration">4 weeks</span>
+                                <span class="resource-cost free">Free Audit</span>
+                            </div>
+                            <p class="resource-desc">Time management techniques for better productivity</p>
+                            <a href="https://www.coursera.org/learn/work-smarter-not-harder" target="_blank" class="resource-link">
+                                <i class="fas fa-external-link-alt"></i>
+                                Start Course
+                            </a>
+                        </div>
+
+                        <div class="resource-item">
+                            <h4>Todoist: Productivity Guide</h4>
+                            <div class="resource-meta">
+                                <span class="resource-type">Guide & Tools</span>
+                                <span class="resource-duration">Self-paced</span>
+                                <span class="resource-cost free">Free</span>
+                            </div>
+                            <p class="resource-desc">Practical tips and tools for effective task management</p>
+                            <a href="https://todoist.com/productivity-guide" target="_blank" class="resource-link">
+                                <i class="fas fa-external-link-alt"></i>
+                                Read Guide
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leadership Skills -->
+                <div class="skill-category-card">
+                    <div class="skill-category-header">
+                        <i class="fas fa-flag"></i>
+                        <h3>💡 Leadership Skills</h3>
+                    </div>
+                    <p class="skill-importance">Important for career growth and taking ownership</p>
+                    
+                    <div class="resource-items">
+                        <div class="resource-item">
+                            <h4>Google: Leadership Development</h4>
+                            <div class="resource-meta">
+                                <span class="resource-type">Online Program</span>
+                                <span class="resource-duration">6 months</span>
+                                <span class="resource-cost free">Free</span>
+                            </div>
+                            <p class="resource-desc">Comprehensive leadership skills development</p>
+                            <a href="https://grow.google/certificates/leadership/" target="_blank" class="resource-link">
+                                <i class="fas fa-external-link-alt"></i>
+                                Join Program
+                            </a>
+                        </div>
+
+                        <div class="resource-item">
+                            <h4>MindTools: Leadership Skills</h4>
+                            <div class="resource-meta">
+                                <span class="resource-type">Articles & Resources</span>
+                                <span class="resource-duration">Self-paced</span>
+                                <span class="resource-cost free">Free</span>
+                            </div>
+                            <p class="resource-desc">Practical leadership advice and techniques</p>
+                            <a href="https://www.mindtools.com/pages/main/newMN_LDR.htm" target="_blank" class="resource-link">
+                                <i class="fas fa-external-link-alt"></i>
+                                Explore Resources
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Tips Section -->
+            <div class="quick-tips-section">
+                <h3>🚀 Quick Development Tips</h3>
+                <div class="tips-grid">
+                    <div class="tip-item">
+                        <i class="fas fa-star"></i>
+                        <p><strong>Practice STAR method</strong> for behavioral questions</p>
+                    </div>
+                    <div class="tip-item">
+                        <i class="fas fa-book"></i>
+                        <p><strong>Read industry blogs</strong> and tech news daily</p>
+                    </div>
+                    <div class="tip-item">
+                        <i class="fas fa-code"></i>
+                        <p><strong>Build personal projects</strong> to showcase skills</p>
+                    </div>
+                    <div class="tip-item">
+                        <i class="fas fa-video"></i>
+                        <p><strong>Record yourself</strong> answering common questions</p>
+                    </div>
+                    <div class="tip-item">
+                        <i class="fas fa-users"></i>
+                        <p><strong>Join tech communities</strong> and participate actively</p>
+                    </div>
+                    <div class="tip-item">
+                        <i class="fas fa-journal-whills"></i>
+                        <p><strong>Maintain learning journal</strong> to track progress</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interview Preparation Section -->
+        <div class="interview-section">
+            <div class="section-title">
+                <i class="fas fa-comments"></i>
+                <h2>Interview Preparation Guide</h2>
+            </div>
+
+            <div class="interview-grid">
+                <div class="prep-category">
+                    <div class="prep-header">
+                        <i class="fas fa-list-check"></i>
+                        <h3>Preparation Checklist</h3>
+                    </div>
+                    <div class="checklist-items">
+                        <div class="checklist-item">
+                            <input type="checkbox" id="prep1">
+                            <label for="prep1">Research company background and culture</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="prep2">
+                            <label for="prep2">Review job description and requirements</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="prep3">
+                            <label for="prep3">Prepare answers for common questions</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="prep4">
+                            <label for="prep4">Plan your interview outfit</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="prep5">
+                            <label for="prep5">Test technology for virtual interviews</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="prep6">
+                            <label for="prep6">Prepare 2-3 questions to ask the interviewer</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="prep-category">
+                    <div class="prep-header">
+                        <i class="fas fa-user-tie"></i>
+                        <h3>Interview Tips</h3>
+                    </div>
+                    <div class="tips-list">
+                        <div class="tip-item">
+                            <i class="fas fa-lightbulb"></i>
+                            <div>
+                                <strong>Arrive Early</strong>
+                                <p>Be 10-15 minutes early for in-person interviews</p>
+                            </div>
+                        </div>
+                        <div class="tip-item">
+                            <i class="fas fa-lightbulb"></i>
+                            <div>
+                                <strong>Body Language</strong>
+                                <p>Maintain eye contact and confident posture</p>
+                            </div>
+                        </div>
+                        <div class="tip-item">
+                            <i class="fas fa-lightbulb"></i>
+                            <div>
+                                <strong>STAR Method</strong>
+                                <p>Use Situation, Task, Action, Result for behavioral questions</p>
+                            </div>
+                        </div>
+                        <div class="tip-item">
+                            <i class="fas fa-lightbulb"></i>
+                            <div>
+                                <strong>Be Honest</strong>
+                                <p>Be truthful about your skills and experience</p>
+                            </div>
+                        </div>
+                        <div class="tip-item">
+                            <i class="fas fa-lightbulb"></i>
+                            <div>
+                                <strong>Ask Questions</strong>
+                                <p>Prepare thoughtful questions about the role and company</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="prep-category">
+                    <div class="prep-header">
+                        <i class="fas fa-handshake"></i>
+                        <h3>Follow-up Steps</h3>
+                    </div>
+                    <div class="followup-steps">
+                        <div class="step-item">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <strong>Send Thank You Email</strong>
+                                <p>Within 24 hours after the interview</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <strong>Follow Up Professionally</strong>
+                                <p>If you don't hear back within the timeframe given</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <strong>Evaluate Performance</strong>
+                                <p>Reflect on what went well and areas for improvement</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <strong>Continue Job Search</strong>
+                                <p>Don't stop applying while waiting for responses</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interview Preparation Resources -->
+        <div class="preparation-resources">
+            <div class="section-title">
+                <i class="fas fa-toolbox"></i>
+                <h2>Interview Preparation Resources</h2>
+            </div>
+
+            <div class="resources-grid">
+                <div class="prep-resource-card">
+                    <div class="prep-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3>LeetCode Practice</h3>
+                    <p>Practice coding problems and prepare for technical interviews with LeetCode</p>
+                    <a href="https://leetcode.com" target="_blank" class="prep-link">Visit LeetCode</a>
+                </div>
+
+                <div class="prep-resource-card">
+                    <div class="prep-icon">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <h3>DSA Video Tutorials</h3>
+                    <p>Comprehensive Data Structures & Algorithms video tutorials and courses</p>
+                    <a href="https://www.youtube.com/results?search_query=data+structures+algorithms" target="_blank" class="prep-link">Watch Videos</a>
+                </div>
+
+                <div class="prep-resource-card">
+                    <div class="prep-icon">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <h3>Company Questions</h3>
+                    <p>Top interview questions from Google, Amazon, Microsoft, and more</p>
+                    <a href="https://www.geeksforgeeks.org/top-10-algorithms-in-interview-questions/" target="_blank" class="prep-link">View Questions</a>
+                </div>
+
+                <div class="prep-resource-card">
+                    <div class="prep-icon">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <h3>System Design</h3>
+                    <p>Learn system design concepts for senior engineering interviews</p>
+                    <a href="https://github.com/donnemartin/system-design-primer" target="_blank" class="prep-link">Study Guide</a>
+                </div>
+
+                <div class="prep-resource-card">
+                    <div class="prep-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3>Coding Books</h3>
+                    <p>Essential books: Cracking the Coding Interview, Algorithm Design Manual</p>
+                    <a href="https://www.amazon.com/s?k=coding+interview+books" target="_blank" class="prep-link">Find Books</a>
+                </div>
+
+                <div class="prep-resource-card">
+                    <div class="prep-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Mock Interviews</h3>
+                    <p>Practice with peers and get feedback on your interview skills</p>
+                    <a href="https://www.pramp.com" target="_blank" class="prep-link">Start Practice</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Feedback Section -->
+        <div class="feedback-section">
+            <div class="section-title">
+                <i class="fas fa-star"></i>
+                <h2>Share Your Feedback</h2>
+            </div>
+
+            <div class="feedback-content">
+                <div class="feedback-form">
+                    <h3>Help us improve your experience</h3>
+                    <form id="feedbackForm">
+                        <div class="form-group">
+                            <label for="userRating">Rate your experience:</label>
+                            <div class="rating-stars">
+                                <input type="radio" id="star5" name="rating" value="5">
+                                <label for="star5">★</label>
+                                <input type="radio" id="star4" name="rating" value="4">
+                                <label for="star4">★</label>
+                                <input type="radio" id="star3" name="rating" value="3">
+                                <label for="star3">★</label>
+                                <input type="radio" id="star2" name="rating" value="2">
+                                <label for="star2">★</label>
+                                <input type="radio" id="star1" name="rating" value="1">
+                                <label for="star1">★</label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="userMessage">Your Message:</label>
+                            <textarea id="userMessage" name="message" rows="5" placeholder="Tell us about your experience, suggestions, or any issues you faced..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="userEmail">Email (optional):</label>
+                            <input type="email" id="userEmail" name="email" placeholder="Enter your email if you'd like us to follow up">
+                        </div>
+
+                        <button type="submit" class="submit-feedback-btn">
+                            <i class="fas fa-paper-plane"></i>
+                            Submit Feedback
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="cta-section">
+            <div class="cta-content">
+                <i class="fas fa-rocket"></i>
+                <h2>Ready to Boost Your Career?</h2>
+                <p>Start applying to positions and continue developing your skills</p>
+                <div class="cta-buttons">
+                    <a href="{{ url_for('upload_page') }}" class="btn btn-primary">
+                        <i class="fas fa-sync"></i>
+                        Analyze Another Resume
+                    </a>
+                    <a href="{{ url_for('home') }}" class="btn btn-secondary">
+                        <i class="fas fa-home"></i>
+                        Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Analysis Page Specific Styles */
+.analysis-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 4rem 2rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.analysis-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 30% 70%, rgba(255,255,255,0.1) 0%, transparent 50%);
+}
+
+.header-content h1 {
+    font-size: 2.8rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.subtitle {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    margin-bottom: 2rem;
+}
+
+.goal-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.goal-item {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 1.5rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.goal-item i {
+    font-size: 1.5rem;
+    color: #a5b4fc;
+}
+
+.goal-item h3 {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    margin-bottom: 0.25rem;
+}
+
+.goal-item p {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+/* Skills Section */
+.skills-section {
+    background: white;
+    padding: 3rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.section-title h2 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+}
+
+.section-title i {
+    font-size: 1.5rem;
+    color: #6366f1;
+}
+
+.results-count, .resources-count {
+    background: #6366f1;
+    color: white;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-left: auto;
+}
+
+.skills-categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.category-card {
+    background: #f8fafc;
+    padding: 2rem;
+    border-radius: 15px;
+    border: 2px solid #e2e8f0;
+    transition: all 0.3s ease;
+}
+
+.category-card:hover {
+    border-color: #6366f1;
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(99, 102, 241, 0.1);
+}
+
+.category-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.category-header h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0;
+}
+
+.category-header i {
+    font-size: 1.5rem;
+    color: #6366f1;
+}
+
+.skills-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.skill-tag {
+    padding: 0.75rem 1.25rem;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+
+.skill-tag:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.skill-tag.technical {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+}
+
+.skill-tag.business {
+    background: linear-gradient(135deg, #ec4899, #f59e0b);
+    color: white;
+}
+
+.skill-tag.soft {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+.skill-tag i {
+    font-size: 0.8rem;
+}
+
+/* Jobs Section */
+.jobs-section {
+    background: white;
+    padding: 3rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.jobs-grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.job-card {
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 15px;
+    padding: 2.5rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.job-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 5px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+}
+
+.job-card:hover {
+    border-color: #6366f1;
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(99, 102, 241, 0.15);
+}
+
+.job-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+}
+
+.job-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0.5rem;
+}
+
+.company-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: #64748b;
+    font-size: 1rem;
+}
+
+.company-info i {
+    font-size: 0.9rem;
+}
+
+.match-badge {
+    padding: 0.75rem 1.25rem;
+    border-radius: 25px;
+    text-align: center;
+    min-width: 120px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    font-weight: 600;
+}
+
+.match-badge.good-match {
+    background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.match-badge.average-match {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.match-badge.basic-match {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+}
+
+.match-text {
+    font-size: 0.9rem;
+    color: white;
+}
+
+.job-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.detail-item i {
+    color: #6366f1;
+    width: 16px;
+}
+
+.job-description {
+    margin-bottom: 1.5rem;
+    color: #475569;
+    line-height: 1.6;
+}
+
+.required-skills {
+    margin-bottom: 1.5rem;
+}
+
+.required-skills h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: #1e293b;
+}
+
+.skills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.required-skill-tag {
+    background: #f1f5f9;
+    color: #475569;
+    padding: 0.5rem 1rem;
+    border-radius: 15px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border: 1px solid #e2e8f0;
+}
+
+.job-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+}
+
+.apply-btn {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.apply-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+}
+
+.source-info {
+    color: #64748b;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Learning Resources */
+.learning-section {
+    background: white;
+    padding: 3rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.resources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.resource-card {
+    background: #f8fafc;
+    padding: 2rem;
+    border-radius: 15px;
+    border: 2px solid #e2e8f0;
+    transition: all 0.3s ease;
+}
+
+.resource-card:hover {
+    border-color: #6366f1;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(99, 102, 241, 0.1);
+}
+
+.resource-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.resource-category {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.resource-level {
+    padding: 0.3rem 0.8rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.resource-level.beginner { background: #dbeafe; color: #1e40af; }
+.resource-level.intermediate { background: #fef3c7; color: #92400e; }
+.resource-level.advanced { background: #fce7f3; color: #be185d; }
+
+.resource-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #6366f1;
+    margin-bottom: 0.5rem;
+}
+
+.resource-platform {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #64748b;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+
+.resource-description {
+    color: #475569;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+}
+
+.resource-link {
+    background: #6366f1;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.resource-link:hover {
+    background: #4f46e5;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+}
+
+/* Skill Development Resources Styles */
+.skill-development-section {
+    background: white;
+    padding: 3rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.skill-categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.skill-category-card {
+    background: #f8fafc;
+    padding: 2rem;
+    border-radius: 15px;
+    border: 2px solid #e2e8f0;
+    transition: all 0.3s ease;
+}
+
+.skill-category-card:hover {
+    border-color: #6366f1;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(99, 102, 241, 0.1);
+}
+
+.skill-category-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.skill-category-header h3 {
+    color: #1e293b;
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.skill-category-header i {
+    font-size: 1.5rem;
+    color: #6366f1;
+}
+
+.skill-importance {
+    color: #64748b;
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+    border-left: 3px solid #6366f1;
+    padding-left: 1rem;
+}
+
+.resource-items {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.resource-item {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+.resource-item h4 {
+    color: #1e293b;
+    margin-bottom: 0.75rem;
+    font-size: 1.1rem;
+}
+
+.resource-meta {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.resource-type, .resource-duration, .resource-cost {
+    padding: 0.3rem 0.8rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.resource-type {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.resource-duration {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.resource-cost.free {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.resource-cost.trial {
+    background: #fce7f3;
+    color: #be185d;
+}
+
+.resource-desc {
+    color: #475569;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+}
+
+.resource-link {
+    background: #6366f1;
+    color: white;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.resource-link:hover {
+    background: #4f46e5;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+}
+
+/* Quick Tips Section */
+.quick-tips-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2.5rem;
+    border-radius: 15px;
+    margin-top: 2rem;
+}
+
+.quick-tips-section h3 {
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 1.5rem;
+}
+
+.tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.tip-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.tip-item i {
+    font-size: 1.2rem;
+    color: #a5b4fc;
+    flex-shrink: 0;
+}
+
+.tip-item p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.tip-item strong {
+    color: #e2e8f0;
+}
+
+/* Interview Preparation Section */
+.interview-section {
+    background: white;
+    padding: 3rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.interview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+}
+
+.prep-category {
+    background: #f8fafc;
+    padding: 2rem;
+    border-radius: 12px;
+    border: 2px solid #e2e8f0;
+    transition: all 0.3s ease;
+}
+
+.prep-category:hover {
+    border-color: #6366f1;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.1);
+}
+
+.prep-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.prep-header i {
+    font-size: 1.5rem;
+    color: #6366f1;
+}
+
+.prep-header h3 {
+    color: #1e293b;
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.checklist-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+}
+
+.checklist-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #6366f1;
+}
+
+.checklist-item label {
+    color: #475569;
+    cursor: pointer;
+    flex: 1;
+    font-size: 0.9rem;
+}
+
+.checklist-item input[type="checkbox"]:checked + label {
+    color: #1e293b;
+    text-decoration: line-through;
+}
+
+.tips-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.tip-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid #6366f1;
+}
+
+.tip-item i {
+    color: #f59e0b;
+    font-size: 1.2rem;
+    margin-top: 0.2rem;
+}
+
+.tip-item strong {
+    color: #1e293b;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.tip-item p {
+    color: #64748b;
+    font-size: 0.85rem;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.followup-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.step-number {
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.step-content strong {
+    color: #1e293b;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.step-content p {
+    color: #64748b;
+    font-size: 0.85rem;
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* Interview Preparation Resources */
+.preparation-resources {
+    background: white;
+    padding: 3rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.preparation-resources .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.prep-resource-card {
+    background: #f8fafc;
+    padding: 2rem;
+    border-radius: 15px;
+    border: 2px solid #e2e8f0;
+    text-align: center;
+    transition: all 0.3s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.prep-resource-card:hover {
+    border-color: #6366f1;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(99, 102, 241, 0.1);
+}
+
+.prep-icon {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    color: white;
+    font-size: 1.8rem;
+}
+
+.prep-resource-card h3 {
+    color: #1e293b;
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+    flex-grow: 0;
+}
+
+.prep-resource-card p {
+    color: #64748b;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+    flex-grow: 1;
+}
+
+.prep-link {
+    background: #6366f1;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-block;
+    flex-grow: 0;
+}
+
+.prep-link:hover {
+    background: #4f46e5;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+}
+
+/* Feedback Section */
+.feedback-section {
+    background: white;
+    padding: 3rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.feedback-content {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    align-items: start;
+}
+
+.feedback-form h3 {
+    color: #1e293b;
+    margin-bottom: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    color: #374151;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.rating-stars {
+    display: flex;
+    gap: 0.5rem;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+}
+
+.rating-stars input {
+    display: none;
+}
+
+.rating-stars label {
+    font-size: 2rem;
+    color: #d1d5db;
+    cursor: pointer;
+    transition: color 0.2s;
+    margin-bottom: 0;
+}
+
+.rating-stars input:checked ~ label,
+.rating-stars label:hover,
+.rating-stars label:hover ~ label {
+    color: #f59e0b;
+}
+
+.form-group textarea,
+.form-group input[type="email"] {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.form-group textarea:focus,
+.form-group input[type="email"]:focus {
+    outline: none;
+    border-color: #6366f1;
+}
+
+.submit-feedback-btn {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.submit-feedback-btn:hover {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+}
+
+/* No Data States */
+.no-data, .no-jobs {
+    text-align: center;
+    padding: 3rem;
+    background: #f8fafc;
+    border-radius: 15px;
+    border: 2px dashed #e2e8f0;
+}
+
+.no-data i, .no-jobs i {
+    font-size: 3rem;
+    color: #94a3b8;
+    margin-bottom: 1rem;
+}
+
+.no-data h3, .no-jobs h3 {
+    color: #475569;
+    margin-bottom: 0.5rem;
+}
+
+.no-data p, .no-jobs p {
+    color: #64748b;
+    margin-bottom: 1.5rem;
+}
+
+.no-skills {
+    color: #64748b;
+    font-style: italic;
+    padding: 1rem;
+    text-align: center;
+    background: #f1f5f9;
+    border-radius: 8px;
+    border: 1px dashed #cbd5e1;
+}
+
+/* CTA Section */
+.cta-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 4rem 2rem;
+    border-radius: 20px;
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.cta-content i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.9;
+}
+
+.cta-content h2 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.cta-content p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    margin-bottom: 2rem;
+}
+
+.cta-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-primary {
+    background: white;
+    color: #6366f1;
+}
+
+.btn-primary:hover {
+    background: #f8fafc;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid white;
+}
+
+.btn-secondary:hover {
+    background: white;
+    color: #6366f1;
+    transform: translateY(-2px);
+}
+
+/* Responsive Design for Skill Section */
+@media (max-width: 768px) {
+    .skill-development-section {
+        padding: 2rem 1rem;
+    }
+    
+    .skill-categories-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .resource-meta {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .tips-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .tip-item {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.5rem;
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .analysis-header {
+        padding: 2rem 1rem;
+    }
+    
+    .header-content h1 {
+        font-size: 2rem;
+    }
+    
+    .goal-summary {
+        grid-template-columns: 1fr;
+    }
+    
+    .skills-section, .jobs-section, .learning-section,
+    .interview-section, .preparation-resources, .feedback-section {
+        padding: 2rem 1rem;
+    }
+    
+    .job-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .job-actions {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+    
+    .resources-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .interview-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .cta-buttons {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+
+<script>
+// Feedback form handling
+document.addEventListener('DOMContentLoaded', function() {
+    const feedbackForm = document.getElementById('feedbackForm');
+    if (feedbackForm) {
+        feedbackForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const rating = document.querySelector('input[name="rating"]:checked');
+            const message = document.getElementById('userMessage').value;
+            
+            if (!rating) {
+                alert('Please provide a rating before submitting feedback.');
+                return;
+            }
+            
+            if (!message.trim()) {
+                alert('Please provide a message with your feedback.');
+                return;
+            }
+            
+            // In a real application, you would send this data to your server
+            alert('Thank you for your feedback! We appreciate your input and will use it to improve our platform.');
+            
+            // Reset form
+            feedbackForm.reset();
+        });
+    }
+    
+    // Checklist functionality
+    const checkboxes = document.querySelectorAll('.checklist-item input[type="checkbox"]');
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            if (this.checked) {
+                this.parentElement.style.opacity = '0.7';
+            } else {
+                this.parentElement.style.opacity = '1';
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

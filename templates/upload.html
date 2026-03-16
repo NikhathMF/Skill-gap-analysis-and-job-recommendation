@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="upload-container">
+    <div class="upload-header">
+        <h1>Career Path Analysis</h1>
+        <p>Upload your resume and tell us about your career goals</p>
+    </div>
+
+    <div class="upload-card">
+        <form action="{{ url_for('analyze_resume') }}" method="post" enctype="multipart/form-data" class="upload-form">
+            <!-- File Upload Section -->
+            <div class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt" id="uploadIcon"></i>
+                    <h3 id="uploadText">Drag & Drop your resume here</h3>
+                    <p>Supports PDF, DOCX, DOC, TXT files (Max 16MB)</p>
+                    <input type="file" id="resume" name="resume" accept=".pdf,.docx,.doc,.txt" hidden>
+                    <button type="button" class="browse-btn" onclick="document.getElementById('resume').click()">
+                        Browse Files
+                    </button>
+                    <div id="fileName" class="file-name"></div>
+                </div>
+            </div>
+
+            <!-- Career Preferences -->
+            <div class="preferences-section">
+                <div class="form-group">
+                    <label for="desired_position">What position are you looking for? *</label>
+                    <input type="text" id="desired_position" name="desired_position" placeholder="e.g., Data Analyst, Python Developer" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Preferred Location</label>
+                    <div class="input-with-info">
+                        <input type="text" id="location" name="location" placeholder="e.g., Bangalore, Remote" value="India">
+                        <span class="info-tooltip" title="Leave empty for all locations">
+                            <i class="fas fa-info-circle"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="job_count">Number of jobs to show</label>
+                    <select id="job_count" name="job_count">
+                        <option value="8">8 Jobs</option>
+                        <option value="12">12 Jobs</option>
+                        <option value="16">16 Jobs</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="analyze-btn" id="analyzeBtn">
+                <i class="fas fa-chart-line"></i>
+                Analyze My Career Path
+            </button>
+        </form>
+    </div>
+</div>
+
+<style>
+.upload-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+.upload-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.upload-header h1 {
+    color: #1e293b;
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    font-weight: 700;
+}
+
+.upload-header p {
+    color: #64748b;
+    font-size: 1.2rem;
+}
+
+.upload-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    padding: 3rem;
+}
+
+.upload-section {
+    margin-bottom: 3rem;
+}
+
+.upload-area {
+    border: 3px dashed #e2e8f0;
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    background: #f8fafc;
+    cursor: pointer;
+}
+
+.upload-area:hover {
+    border-color: #6366f1;
+    background: rgba(99, 102, 241, 0.02);
+}
+
+.upload-area.dragover {
+    border-color: #6366f1;
+    background: rgba(99, 102, 241, 0.05);
+}
+
+.upload-area i {
+    font-size: 3rem;
+    color: #94a3b8;
+    margin-bottom: 1rem;
+}
+
+.upload-area h3 {
+    color: #1e293b;
+    margin-bottom: 0.5rem;
+    font-size: 1.3rem;
+}
+
+.upload-area p {
+    color: #64748b;
+    margin-bottom: 1.5rem;
+}
+
+.browse-btn {
+    background: #6366f1;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.browse-btn:hover {
+    background: #4f46e5;
+    transform: translateY(-2px);
+}
+
+.file-name {
+    margin-top: 1rem;
+    color: #10b981;
+    font-weight: 600;
+}
+
+/* Preferences Section */
+.preferences-section {
+    display: grid;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    color: #1e293b;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+}
+
+.form-group input,
+.form-group select {
+    padding: 12px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #6366f1;
+}
+
+.input-with-info {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-with-info input {
+    flex: 1;
+}
+
+.info-tooltip {
+    margin-left: 0.5rem;
+    color: #94a3b8;
+    cursor: help;
+}
+
+/* Analyze Button */
+.analyze-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    border: none;
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.analyze-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+}
+
+.analyze-btn:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .upload-card {
+        padding: 2rem 1rem;
+    }
+    
+    .upload-header h1 {
+        font-size: 2rem;
+    }
+    
+    .upload-area {
+        padding: 2rem 1rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('resume');
+    const fileName = document.getElementById('fileName');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const uploadText = document.getElementById('uploadText');
+    const uploadIcon = document.getElementById('uploadIcon');
+
+    if (!uploadArea || !fileInput) return;
+
+    // Click to upload
+    uploadArea.addEventListener('click', () => fileInput.click());
+    
+    // Drag and drop functionality
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+    
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+    });
+    
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleFileSelection(files[0]);
+        }
+    });
+    
+    // File input change
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFileSelection(e.target.files[0]);
+        }
+    });
+
+    function isValidFile(file) {
+        const allowedTypes = [
+            'application/pdf', 
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 
+            'application/msword',
+            'text/plain'
+        ];
+        return allowedTypes.includes(file.type) || file.name.match(/\.(pdf|docx|doc|txt)$/i);
+    }
+    
+    function handleFileSelection(file) {
+        if (!isValidFile(file)) {
+            showError('Please upload a valid PDF, DOCX, DOC, or TXT file.');
+            return;
+        }
+
+        // Update UI
+        if (fileName) {
+            fileName.textContent = 'Selected: ' + file.name;
+            fileName.className = 'file-name';
+        }
+        if (uploadText) uploadText.textContent = 'Ready to analyze!';
+        if (uploadIcon) uploadIcon.className = 'fas fa-check-circle text-success fa-3x';
+        if (analyzeBtn) analyzeBtn.disabled = false;
+    }
+
+    function showError(message) {
+        if (fileName) {
+            fileName.textContent = message;
+            fileName.className = 'file-name text-danger';
+        }
+        if (uploadIcon) uploadIcon.className = 'fas fa-exclamation-circle text-danger fa-3x';
+        if (analyzeBtn) analyzeBtn.disabled = true;
+    }
+
+    // Form submission handling
+    const uploadForm = document.querySelector('.upload-form');
+    if (uploadForm) {
+        uploadForm.addEventListener('submit', function(e) {
+            const fileInput = document.getElementById('resume');
+            if (!fileInput || !fileInput.files.length) {
+                e.preventDefault();
+                showError('Please select a resume file first.');
+                return;
+            }
+
+            // Show loading state
+            if (analyzeBtn) {
+                analyzeBtn.disabled = true;
+                analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Analyzing...';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

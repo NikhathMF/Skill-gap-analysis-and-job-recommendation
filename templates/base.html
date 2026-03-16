@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SkillBridge - Career Analysis{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-bridge" style="color: #6366f1; font-size: 1.5rem;"></i>
+                <h2>SkillBridge</h2>
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}class="active"{% endif %}>
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="{{ url_for('upload_page') }}" {% if request.endpoint == 'upload_page' %}class="active"{% endif %}>
+                    <i class="fas fa-chart-line"></i> Career Analysis
+                </a>
+                <a href="#about-section" class="scroll-to">
+                    <i class="fas fa-info-circle"></i> About Us
+                </a>
+                <a href="#contact-section" class="scroll-to">
+                    <i class="fas fa-envelope"></i> Contact Us
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; SkillBridge. Empowering students to build successful careers.</p>
+        </div>
+    </footer>
+
+    <script>
+        // File upload handling
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('resume');
+            
+            // Scroll to section functionality
+            document.querySelectorAll('.scroll-to').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetSection = document.getElementById(targetId);
+                    if (targetSection) {
+                        targetSection.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+            
+            if (uploadArea && fileInput) {
+                uploadArea.addEventListener('click', () => fileInput.click());
+                
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.style.borderColor = '#6366f1';
+                    uploadArea.style.background = 'rgba(99, 102, 241, 0.05)';
+                });
+
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.style.borderColor = '#e2e8f0';
+                    uploadArea.style.background = '#f8fafc';
+                });
+
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.style.borderColor = '#e2e8f0';
+                    uploadArea.style.background = '#f8fafc';
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        fileInput.files = files;
+                        updateFileName(files[0].name);
+                    }
+                });
+
+                fileInput.addEventListener('change', (e) => {
+                    if (e.target.files.length > 0) {
+                        updateFileName(e.target.files[0].name);
+                    }
+                });
+
+                function updateFileName(name) {
+                    const fileName = document.getElementById('fileName');
+                    if (fileName) {
+                        fileName.textContent = `Selected: ${name}`;
+                        fileName.style.color = '#10b981';
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
